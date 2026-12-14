@@ -930,11 +930,11 @@
     'Seat': ['Ibiza', 'Arona', 'Leon', 'Ateca', 'Tarraco'],
     'Škoda': ['Fabia', 'Scala', 'Octavia', 'Superb', 'Kamiq', 'Karoq', 'Kodiaq', 'Enyaq', 'Elroq'],
     'Smart': ['fortwo', 'forfour', '#1', '#3'],
-    'Subaru': ['Impreza', 'XV / Crosstrek', 'Forester', 'Outback', 'Solterra'],
+    'Subaru': ['Impreza', 'XV/Crosstrek', 'Forester', 'Outback', 'Solterra'],
     'Suzuki': ['Swift', 'Ignis', 'Vitara', 'S-Cross', 'Jimny', 'Swace', 'Across'],
     'Tesla': ['Model 3', 'Model Y', 'Model S', 'Model X'],
     'Toyota': ['Aygo X', 'Yaris', 'Yaris Cross', 'Corolla', 'C-HR', 'RAV4', 'bZ4X', 'Prius', 'Hilux', 'Proace', 'Land Cruiser'],
-    'Volkswagen': ['Polo', 'Golf', 'T-Cross', 'T-Roc', 'Taigo', 'Tiguan', 'Touareg', 'Passat', 'Arteon', 'Touran', 'ID.3', 'ID.4', 'ID.5', 'ID.7', 'ID. Buzz', 'Up!', 'Caddy', 'Transporter / Multivan', 'California', 'Crafter', 'Amarok'],
+    'Volkswagen': ['Polo', 'Golf', 'T-Cross', 'T-Roc', 'Taigo', 'Tiguan', 'Touareg', 'Passat', 'Arteon', 'Touran', 'ID.3', 'ID.4', 'ID.5', 'ID.7', 'ID. Buzz', 'Up!', 'Caddy', 'Transporter/Multivan', 'California', 'Crafter', 'Amarok'],
     'Volvo': ['EX30', 'XC40', 'EX40', 'XC60', 'XC90', 'EX90', 'V60', 'V90', 'S60', 'S90'],
     // Caravan und Wohnmobil: Baureihen
     'Adria': ['Action', 'Adora', 'Alpina', 'Altea', 'Coral', 'Compact', 'Matrix', 'Sonic', 'Twin', 'Aviva'],
