@@ -95,6 +95,7 @@
   --glass-btn-light:rgba(31,42,68,.06);         /* Glas-Button auf hellen Flächen */
   --glass-btn-light-line:rgba(31,42,68,.22);
   --glass-tile-tint:rgba(17,23,38,.22); /* leichtere Tönung der Glas-Kacheln auf den Kartenbildern */
+  --ki-label-bg:rgba(25,35,56,.72);       /* KI-Kennzeichnung am Bild (.ki-label), dunkles Glas */
   --toggle-bg:rgba(255,255,255,.92);
   --logo-tile-bg:#e9edf3;                 /* Grundfläche unter dem unscharfen Logo */
   --glass-logo:rgba(255,255,255,.5);      /* Glasfläche auf den Partner-Kacheln */
