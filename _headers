@@ -9,3 +9,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# llms.txt (Kurzprofil des Betriebs für KI-Systeme): Zeichensatz ausdrücklich angeben, damit die Umlaute richtig ankommen.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

@@ -14,7 +14,7 @@ import os, re, sys, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_HTML = {'bilder-uebersicht.html'}
-ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'sitemap.xml']
+ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'llms.txt']
 
 
 # ---------- Kommentare entfernen ----------
