@@ -263,6 +263,13 @@ Alle Kachel-Bilder füllen ihren Rahmen mit `object-fit: cover`. Die Größe der
 - Austausch unter **gleichem Dateinamen** ändert nichts am Code (siehe `bilder-uebersicht.html`). Nur bei neuer Nummer müssen HTML (`src`, `srcset`, `alt`) und ggf. die Ausschnitt-Regel angepasst werden.
 - Fotos ohne EXIF/GPS ausliefern; Originale in `bilder-originale/`.
 
+## KI-Kennzeichnung (Art. 50 KI-VO, seit 15.12.2026)
+
+- **Label am Bild:** `<span class="ki-label" title="…" aria-hidden="true">…</span>` oben rechts im Bildrahmen. „KI-generiert“ für erzeugte Bilder, „KI-bearbeitet“ für echte, mit KI bearbeitete Fotos.
+- **Je Bild entscheiden, nie je Kacheltyp:** Ein unverändertes Foto bekommt kein Label.
+- **alt-Text:** nennt die Herkunft, z. B. „Marko Igelbrink (Foto mit KI bearbeitet)“.
+- **Aktuell:** 223 und 224 (Porträts). Über uns: oben rechts. Startseite: in der Bildunterschrift über dem Namen. Karriere: mittig auf der Unterkante des runden Bildes.
+
 ## Zertifikate und Partner
 
 - **Zertifikate:** Karussell `.marquee` mit Kacheln `.mq-item` (Button, öffnet die Lightbox). Bild als `-600` (Kachel) und `-1200` (Lightbox, `data-full`), jpg + webp. Neues Zertifikat = neue Datei mit neuer Nummer, nicht die alte überschreiben (Browser-Cache).
