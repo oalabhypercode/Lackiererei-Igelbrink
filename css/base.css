@@ -20,7 +20,6 @@ html:not(.has-sbar){scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) 
 .sbar:hover .sbar__thumb,.sbar.is-drag .sbar__thumb{width:5px;background:rgba(31,42,68,.3)}
 .sbar.is-drag .sbar__thumb{cursor:grabbing}
 html.sbar-drag{user-select:none;-webkit-user-select:none}
-@media (prefers-reduced-motion:reduce){.sbar,.sbar__thumb{transition:none}}
 ::-webkit-scrollbar{width:var(--scrollbar-w);height:var(--scrollbar-w)}
 ::-webkit-scrollbar-track{background:var(--scrollbar-track)}
 ::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:var(--scrollbar-w);border:2px solid transparent;background-clip:padding-box}

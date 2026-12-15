@@ -433,7 +433,7 @@ html:has(.contact[open]){overflow:hidden}   /* Seite dahinter scrollt nicht mit 
 .sec-head h2,.prose p:first-of-type,.contact__title,.kt-block h3,.kt-map__title{color:var(--heading)}
 
 /* ---------- Parallax (js/main.js, Abschnitt „Parallax“): --py verschiebt das Bild über transform: translate3d(), weich nachgezogen.
-   Die Bilder sind etwas höher als ihr Rahmen, damit beim Verschieben kein Rand sichtbar wird. Ohne JS bzw. bei reduzierter Bewegung bleibt --py 0. ---------- */
+   Die Bilder sind etwas höher als ihr Rahmen, damit beim Verschieben kein Rand sichtbar wird. Ohne JS bleibt --py 0. ---------- */
 .page-hero__img img,.career__img img,.band__img img,.mbanner__bg img,.know__media img{transform:translate3d(0,var(--py,0px),0);will-change:transform}
 .band__img img,.career__img img{inset:-14% 0;height:128%}
 
@@ -474,7 +474,7 @@ html:has(.contact[open]){overflow:hidden}   /* Seite dahinter scrollt nicht mit 
 /* ---------- Qualität: Zertifikate und Partner im Karussell ----------
    Endlos-Band, das langsam nach links läuft. js/main.js hängt eine zweite, versteckte Kopie der Liste an,
    die Animation verschiebt um genau eine Listenlänge (-50 %). In Ruhe grau, beim Hover oder Fokus in Farbe.
-   Bei reduzierter Bewegung steht das Band still und lässt sich seitlich scrollen. */
+   Ohne JavaScript steht das Band still und lässt sich seitlich scrollen. */
 .marquee{position:relative;overflow:hidden;padding-block:12px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .marquee__track{list-style:none;margin:0;padding:0;display:flex;gap:var(--mq-gap);width:max-content}
@@ -932,7 +932,7 @@ html:has(.lightbox[open]){overflow:hidden}
 .mq-group__title{text-align:center;font-size:1.2rem;letter-spacing:.02em;color:var(--heading)}
 /* Zertifikat-Kachel ist ein Button (öffnet die Lightbox) und sieht aus wie die übrigen Kacheln */
 .mq-item__open{all:unset;box-sizing:border-box;display:grid;justify-items:center;gap:10px;width:100%;border-radius:var(--radius);cursor:zoom-in}
-.marquee:not(.is-ready){overflow-x:auto}   /* ohne JavaScript (und bei reduzierter Bewegung) seitlich scrollbar statt abgeschnitten */
+.marquee:not(.is-ready){overflow-x:auto}   /* ohne JavaScript seitlich scrollbar statt abgeschnitten */
 
 /* ---------- Kontakt-Bereich der Startseite: Kontaktdaten links, Karte rechts ---------- */
 /* „So erreichen Sie uns“ (Startseite): eine Fläche, links groß die Karte, rechts die Kontaktwege als Liste */
@@ -1275,9 +1275,9 @@ html:has(.lightbox[open]){overflow:hidden}
 .xlink .text-link{white-space:nowrap}
 
 /* Parallax auf Bildkacheln im Inhalt (Runde 10, js/main.js): 12 % größer, Verschiebung um max. 6 % der Bildhöhe über translate.
-   scale/translate sind eigene Eigenschaften und addieren sich zu vorhandenen Hover-transforms. Bei reduzierter Bewegung aus. */
+   scale/translate sind eigene Eigenschaften und addieren sich zu vorhandenen Hover-transforms.
+   Seit 15.12.2026: auch bei „Bewegung reduzieren“ in voller Stärke (vorher scale 1.06 und halbe Geschwindigkeit, siehe js/main.js). */
 .px-img{scale:1.12;translate:0 var(--py,0px);will-change:translate}
-@media (prefers-reduced-motion:reduce){.px-img{scale:1.06}}   /* Runde 13 (#62): halbe Stärke statt aus (js/main.js SOFT) */
 
 /* =====================================================================
    RUNDE 11
@@ -1330,7 +1330,6 @@ html:has(.pick[open]){overflow:hidden}
 .pick__name::after{content:"";flex:none;width:.5em;height:.5em;margin-right:4px;border-top:2.5px solid var(--accent);border-right:2.5px solid var(--accent);transform:rotate(45deg)}
 .pick__text{font-size:.95rem;color:var(--fg-soft)}
 @media (max-width:480px){.pick__grid{grid-template-columns:minmax(0,1fr)}.pick__img{aspect-ratio:16/9}}
-@media (prefers-reduced-motion:reduce){.pick__card:hover{transform:none}}
 
 /* Karriere-Kopf wie die übrigen Seitenköpfe (Runde 9: .page-hero): gleiche Schriftgrößen, Abstände und Textbreite.
    Die Berufsbezeichnung bleibt als orange Unterzeile, in der Größe der Unterzeile der Startseite. */
@@ -1345,14 +1344,14 @@ html:has(.pick[open]){overflow:hidden}
 /* ---------- Runde 11b ---------- */
 
 /* Galerie „Unser Betrieb in Bildern“ (Über uns): Raster mit 3D-Scroll-Reveal (js/main.js „Galerie-Reveal“, ersetzt .hgal).
-   --rv: 0 = Startlage im Raum (gedreht, versetzt, nach hinten, unsichtbar), 1 = an seinem Platz. Ohne .is-on (kein JS, reduzierte Bewegung) einfach das Raster. */
+   --rv: 0 = Startlage im Raum (gedreht, versetzt, nach hinten, unsichtbar), 1 = an seinem Platz. Ohne .is-on (kein JS) einfach das Raster. */
 .reveal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hgal-gap);perspective-origin:50% 30%;perspective:none}
 .reveal__item{min-width:0}
 .reveal__fig{position:relative;overflow:hidden;margin:0;aspect-ratio:4/5;border-radius:var(--radius);background:var(--navy);box-shadow:var(--sh-2)}
 .reveal__fig img{width:100%;height:100%;object-fit:cover}
 .reveal__fig .wm{z-index:1}
 .reveal.is-on .reveal__item{--k:calc(1 - var(--rv,0));transform-origin:50% 100%}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){.reveal__fig img{transition:transform .7s var(--ease-out)}.reveal__fig:hover img{transform:scale(1.05)}}
+@media (hover:hover){.reveal__fig img{transition:transform .7s var(--ease-out)}.reveal__fig:hover img{transform:scale(1.05)}}
 @media (max-width:560px){.reveal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 
 /* Köpfe: Navy-Verlauf radial aus der linken oberen Ecke statt von links nach rechts. Deckend hinter dem Text, außerhalb weich auslaufend.
@@ -1690,9 +1689,6 @@ html.is-scrolled:has(.page-glow)::before{opacity:1}
   transition:opacity .8s cubic-bezier(.22,.61,.36,1),translate .9s cubic-bezier(.22,.61,.36,1),scale .9s cubic-bezier(.22,.61,.36,1)!important;
   transition-delay:calc(var(--rv-i,0) * 90ms)!important}
 .reveal.is-fade .reveal__item.is-in{opacity:1;translate:none;scale:1}
-@media (prefers-reduced-motion:reduce){
-  .reveal.is-fade .reveal__item{translate:none;scale:1;transition:opacity .5s ease!important;transition-delay:0s!important}
-}
 
 /* Runde 13p: Glas-Service / Smart Repair – drei Leistungskacheln mit Bild (Aufbau wie „Weitere Leistungen“ der Startseite) */
 .cards--more.cards--trio{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1020px;margin:clamp(22px,3vw,34px) auto 0}
@@ -1997,13 +1993,20 @@ html.is-scrolled:has(.page-glow)::before{opacity:1}
   .hero__dot{height:40px}
 }
 
-/* ---------- KI-Kennzeichnung (Art. 50 Abs. 4 KI-VO, Rechtstexte 15.12.2026) ----------
-   Kleiner Hinweis oben rechts im Bildrahmen, nur an KI-erzeugten Bildern (je Bild entscheiden, nie pauschal je Kacheltyp).
-   Oben statt unten: Unten liegen die Glaskachel (Typ C) und das Schriftzug-Logo (.wm). Rund 90 × 18 px, Versalien per CSS.
+/* ---------- KI-Kennzeichnung (Art. 50 Abs. 4 KI-VO, 15.12.2026) ----------
+   Kleiner Hinweis oben rechts im Bildrahmen, nur an KI-erzeugten oder KI-bearbeiteten Bildern (je Bild entscheiden, nie pauschal je Kacheltyp).
+   Oben statt unten: Unten liegen Name, Glaskachel und Schriftzug-Logo (.wm). Rund 95 × 18 px, Versalien per CSS.
    Erklärung im title und im Impressum (#bildnachweise); für Screenreader steht die Herkunft im alt-Text, das Label ist aria-hidden. */
 .ki-label{position:absolute;top:10px;right:10px;z-index:2;padding:4px 8px;border-radius:var(--radius-pill);
   background:var(--ki-label-bg);color:var(--white);box-shadow:inset 0 0 0 1px var(--glass-line-chip);
   font:600 .625rem/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:help;user-select:none;
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+/* Über uns: etwas weiter innen, wegen der runden Ecken */
+.svc--portrait .ki-label{top:14px;right:14px}
+/* Startseite, schmale Porträtkarten: in der Bildunterschrift über dem Namen, sonst läge das Label mobil im Gesicht */
+.ab2__person .ki-label{position:static;margin-bottom:4px}
+/* Karriere, rundes Bild: mittig auf der Unterkante, damit das Gesicht frei bleibt */
+.contact-person__photo{position:relative;display:grid}
+.contact-person__photo .ki-label{top:auto;right:auto;bottom:0;left:50%;translate:-50% 0}
 /* Sprungziele in Rechtstexten (z. B. impressum.html#bildnachweise, datenschutz.html#google-maps) nicht unter der Navigation */
 .legal-text [id]{scroll-margin-top:calc(var(--hdr) + 16px)}

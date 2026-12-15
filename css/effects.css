@@ -124,45 +124,31 @@ a.kx__row:hover b,a.kx__row:hover address{color:var(--accent-strong)}
 
 /* ---------- Hero-Slider (nur Startseite, Runde 7): Überblendung, Ken-Burns-Zoom, Fortschrittslinien ----------
    Ungerade Bilder zoomen von 1 auf --kb-scale, gerade zurück (bei 1440 px Breite ca. 20 px/s). Das ausblendende Bild (.is-leaving) zoomt weiter.
-   Die aktive Linie füllt sich in --slide-ms. Bei reduzierter Bewegung: kein Zoom, kein Überblenden, kein Autoplay (js/main.js). */
-@media (prefers-reduced-motion:no-preference){
-  .hero__slide{transition:opacity var(--slide-fade) ease-in-out}
-  @keyframes kb-in{from{transform:scale(1)}to{transform:scale(var(--kb-scale))}}
-  @keyframes kb-out{from{transform:scale(var(--kb-scale))}to{transform:scale(1)}}
-  .hero__slide.is-active .hero__img,.hero__slide.is-leaving .hero__img{animation:kb-in var(--kb-dur) linear both}
-  .hero__slide:nth-child(even).is-active .hero__img,.hero__slide:nth-child(even).is-leaving .hero__img{animation-name:kb-out}
-  @keyframes dot-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  .hero__dot.is-active::after{animation:dot-fill var(--slide-ms) linear both}
-  .hero__dots.is-paused .hero__dot::after{animation-play-state:paused}
-}
+   Die aktive Linie füllt sich in --slide-ms. Läuft immer, auch bei „Bewegung reduzieren“ (siehe unten). */
+.hero__slide{transition:opacity var(--slide-fade) ease-in-out}
+@keyframes kb-in{from{transform:scale(1)}to{transform:scale(var(--kb-scale))}}
+@keyframes kb-out{from{transform:scale(var(--kb-scale))}to{transform:scale(1)}}
+.hero__slide.is-active .hero__img,.hero__slide.is-leaving .hero__img{animation:kb-in var(--kb-dur) linear both}
+.hero__slide:nth-child(even).is-active .hero__img,.hero__slide:nth-child(even).is-leaving .hero__img{animation-name:kb-out}
+@keyframes dot-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hero__dot.is-active::after{animation:dot-fill var(--slide-ms) linear both}
+.hero__dots.is-paused .hero__dot::after{animation-play-state:paused}
 
 /* ---------- Einblenden beim Scrollen ----------
-   Ruhezustand bleibt sichtbar, nur der Einstieg wird animiert.
-   Nur mit Browser-Unterstützung und nur ohne Wunsch nach reduzierter Bewegung. */
-@media (prefers-reduced-motion:no-preference){
-  @supports ((animation-timeline:view()) and (animation-range:entry)){
-    @keyframes rise{from{translate:0 40px}}
-    .svc,.band,.prose,.callout,.process__step,.fact,.q{animation:rise auto var(--ease) backwards;animation-timeline:view();animation-range:entry 0% entry 55%}
-    /* Parallax (neu): Abschnitte gleiten beim Einfahren dezent hoch und wachsen leicht auf */
-    @keyframes rise-in{from{translate:0 56px;scale:.965;opacity:.35}}
-    .sec-head,.marquee,.exp__item,.social,.career__inner,.kt-card,.kt__cta,.kt-map{animation:rise-in auto var(--ease) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
-    .exp__item{animation-range:entry 0% entry 40%}
-  }
+   Ruhezustand bleibt sichtbar, nur der Einstieg wird animiert. Nur mit Browser-Unterstützung. */
+@supports ((animation-timeline:view()) and (animation-range:entry)){
+  @keyframes rise{from{translate:0 40px}}
+  .svc,.band,.prose,.callout,.process__step,.fact,.q{animation:rise auto var(--ease) backwards;animation-timeline:view();animation-range:entry 0% entry 55%}
+  /* Parallax (neu): Abschnitte gleiten beim Einfahren dezent hoch und wachsen leicht auf */
+  @keyframes rise-in{from{translate:0 56px;scale:.965;opacity:.35}}
+  .sec-head,.marquee,.exp__item,.social,.career__inner,.kt-card,.kt__cta,.kt-map{animation:rise-in auto var(--ease) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
+  .exp__item{animation-range:entry 0% entry 40%}
 }
 
-/* ---------- Reduzierte Bewegung ----------
-   Keine Übergänge, keine Animationen, keine Bewegung beim Hover. Farbwechsel als Rückmeldung bleiben. */
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
-  .btn:hover,.btn:active,.checks li:hover,.svc:hover .glass-tile,.sec-head:hover .sec-head__ico,.contact__close:hover{transform:none}
-  .btn:hover::after{transform:rotate(45deg) translate(-2px,2px)}
-  .svc:hover .svc__img img{transform:none}
-  .sm-tile:hover,.mq-item:hover .mq-item__tile,.mq-item:focus-within .mq-item__tile{transform:none}
-  .process__step:hover .process__media img{transform:none}
-  .marquee{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
-  .marquee__track{margin-inline:auto}   /* kurzes Band (Partner) steht mittig */
-  .process__step:hover,.fact:hover{transform:none}
-}
+/* ---------- „Bewegung reduzieren“ (prefers-reduced-motion) ----------
+   Seit 15.12.2026 (Wunsch der Agentur) richtet sich die Website nicht mehr nach dieser Einstellung (Windows „Animationseffekte“ aus,
+   macOS/iOS-Bedienungshilfen): Parallax, Einblenden beim Scrollen, Kopf-Slider mit Zoom, Karussells, Timeline und Hover-Effekte laufen immer.
+   Vorher wurden hier alle Übergänge und Animationen abgeschaltet. Zum Zurückholen: Git-Historie dieses Abschnitts. */
 
 /* =====================================================================
    UNTERSEITEN
@@ -215,35 +201,17 @@ a.kx__row:hover b,a.kx__row:hover address{color:var(--accent-strong)}
 .flow li:hover{transform:translateY(-4px);box-shadow:var(--sh-3)}
 
 /* Einblenden beim Scrollen (wie auf der Startseite) */
-@media (prefers-reduced-motion:no-preference){
-  @supports ((animation-timeline:view()) and (animation-range:entry)){
-    .proj,.steps__item,.flow li,.contact-person,.form-card,.callout--work{animation:rise auto var(--ease) backwards;animation-timeline:view();animation-range:entry 0% entry 55%}
-    .steps--rail .steps__item{animation:none}   /* die Timeline hat ihr eigenes Einblenden (is-on) */
-  }
-}
-
-/* Reduzierte Bewegung: kein Zoom, kein Anheben, kein Übergang in der Lightbox */
-@media (prefers-reduced-motion:reduce){
-  .steps__open:hover img,.steps__open:focus-visible img,.proj:hover,.proj:focus-visible,.proj:hover .proj__img img,.proj:focus-visible .proj__img img,
-  .proj:hover .glass-tile,.proj:focus-visible .glass-tile,.flow li:hover,.lightbox__close:hover{transform:none}
-  .steps__open::before,.steps__open::after{transform:none}
-  .pnav__card:hover,.pnav__card:focus-visible{transform:none}
-  /* Timeline: Stab voll, alle Knoten orange, Bilder sofort sichtbar, kein Tropfen und kein Spritzer */
-  .steps--rail>li .rail__node{border-color:var(--accent-strong);background:var(--accent-strong);color:var(--on-accent);box-shadow:0 0 0 8px var(--rail-ring)}
-  .steps--rail>li .rail__node::after{animation:none}
-  .steps--rail .steps__item{transform:none!important;opacity:1!important;transition:none}
-  .rail__fill{height:var(--rail-len,0px)}
-  .rail__drop{display:none}
+@supports ((animation-timeline:view()) and (animation-range:entry)){
+  .proj,.steps__item,.flow li,.contact-person,.form-card,.callout--work{animation:rise auto var(--ease) backwards;animation-timeline:view();animation-range:entry 0% entry 55%}
+  .steps--rail .steps__item{animation:none}   /* die Timeline hat ihr eigenes Einblenden (is-on) */
 }
 
 /* ---------- Scroll-Hinweis (Runde 7, Linie seit Runde 8): Strich läuft in der feinen Linie nach unten, Hinweis blendet nach 60 px Scrollen aus ---------- */
-@media (prefers-reduced-motion:no-preference){
-  @keyframes hint-wheel{0%{transform:translateY(-100%)}100%{transform:translateY(275%)}}
-}
+@keyframes hint-wheel{0%{transform:translateY(-100%)}100%{transform:translateY(275%)}}
 
 /* ---------- Leistungskarten .lk (Runde 7): Bild zoomt beim Hover leicht, Linien-Button färbt sich orange ---------- */
 .lk__img img{transition:transform .6s var(--ease-out)}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){.lk:hover .lk__img img{transform:scale(1.05)}}
+@media (hover:hover){.lk:hover .lk__img img{transform:scale(1.05)}}
 
 /* ---------- Checkbox-Chips (Runde 7) ---------- */
 .chip-opt span,.chip-opt span::before{transition:background-color .2s var(--ease-out),border-color .2s var(--ease-out)}
@@ -252,7 +220,5 @@ a.kx__row:hover b,a.kx__row:hover address{color:var(--accent-strong)}
 /* ---------- Galerie „Betrieb in Bildern“ (Runde 7): Bild zoomt beim Hover leicht, Pfeil-Buttons färben sich ---------- */
 
 /* ---------- Hamburger (Runde 7, bis 760 px): Striche drehen sich zum X ---------- */
-@media (prefers-reduced-motion:no-preference){
-  .burger__lines{transition:background-color .2s var(--ease-out)}
-  .burger__lines::before,.burger__lines::after{transition:top .25s var(--ease-out),transform .3s var(--ease-out)}
-}
+.burger__lines{transition:background-color .2s var(--ease-out)}
+.burger__lines::before,.burger__lines::after{transition:top .25s var(--ease-out),transform .3s var(--ease-out)}

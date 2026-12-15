@@ -168,6 +168,60 @@
   req();
 })();
 
+// Weiches Scrollen mit Nachlauf (15.12.2026, Wunsch der Agentur): Mausrad und Trackpad verschieben nicht mehr sofort die Seite,
+// sondern ein Ziel; die Seite gleitet gedämpft dorthin und läuft weich aus (exponentielle Dämpfung, unabhängig von der Bildrate
+// des Monitors). Parallax und Einblenden folgen dadurch ebenfalls weich. Nur mit Maus/Trackpad (hover + pointer:fine).
+// Unverändert nativ: Touch, Tastatur, Scrollbalken, Anker-Links, „Nach oben“, Strg+Rad (Zoom), waagerechtes Scrollen,
+// Elemente, die selbst scrollen (Dialog, Textfeld, Menü), und eine gesperrte Seite (Dialog offen).
+// Jedes fremde Scrollen (z. B. Pfeiltasten oder Ziehen am Balken) beendet den Nachlauf sofort.
+(function () {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var TAU = 180;          // Zeitkonstante der Dämpfung in ms: größer = längerer, weicherer Nachlauf (zum Feintunen)
+  var LINE = 33;          // Pixel je „Zeile“, falls der Browser das Rad in Zeilen meldet (z. B. Firefox)
+  var root = document.documentElement;
+  var target = 0, cur = 0, set = -1, lastT = 0, running = false;
+
+  function maxY() { return Math.max(0, root.scrollHeight - window.innerHeight); }
+  function locked() { return getComputedStyle(root).overflowY === 'hidden' || !!document.querySelector('dialog[open]'); }
+  // Kann ein Element unter dem Mauszeiger selbst in diese Richtung scrollen? Dann bleibt es beim nativen Scrollen.
+  function scrollsItself(el, dy) {
+    for (; el && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 1 && /(auto|scroll|overlay)/.test(getComputedStyle(el).overflowY)) {
+        if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+      }
+    }
+    return false;
+  }
+  function frame(now) {
+    if (!running) return;
+    var dt = lastT ? Math.min(64, now - lastT) : 16;
+    lastT = now;
+    cur += (target - cur) * (1 - Math.exp(-dt / TAU));
+    if (Math.abs(target - cur) < 0.4) cur = target;
+    set = cur;
+    window.scrollTo(0, cur);
+    if (cur === target) { running = false; return; }
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('wheel', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    if (locked() || scrollsItself(e.target, e.deltaY)) return;
+    e.preventDefault();
+    var dy = e.deltaY * (e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? window.innerHeight : 1);
+    if (!running) { cur = target = window.scrollY; lastT = 0; }   // Start an der echten Position (nach Tastatur, Balken, Anker)
+    target = Math.max(0, Math.min(maxY(), target + dy));
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }, { passive: false });
+
+  window.addEventListener('scroll', function () {
+    if (running && Math.abs(window.scrollY - set) > 2) running = false;   // fremdes Scrollen: Nachlauf abbrechen
+  }, { passive: true });
+  window.addEventListener('touchstart', function () { running = false; }, { passive: true });
+  window.addEventListener('resize', function () { target = Math.min(target, maxY()); });
+})();
+
 // Footer: Live-Status der Öffnungszeiten (Mo–Fr 08:00–17:00, Zeit in Dülmen).
 // Ohne JavaScript bleibt das Badge versteckt, die Zeiten stehen trotzdem da. Aktualisiert sich jede Minute.
 // Gilt für alle Badges mit data-open-status (Footer und Info-Leiste).
@@ -204,14 +258,13 @@
   setInterval(update, 60000);
 })();
 
-// Footer: "Nach oben" scrollt weich (bei reduzierter Bewegung sofort) und setzt den Fokus auf den Seitenanfang.
+// Footer: "Nach oben" scrollt weich und setzt den Fokus auf den Seitenanfang.
 (function () {
   var up = document.querySelector('.ft-up');
   if (!up) return;
   up.addEventListener('click', function (e) {
     e.preventDefault();
-    var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     var skip = document.querySelector('.skip');
     if (skip) skip.focus({ preventScroll: true });
   });
@@ -396,11 +449,11 @@
 // und nie mehr als der Überstand des Bildes über seinen Rahmen, damit kein Rand sichtbar wird).
 // Der Rahmen wird über closest() bestimmt (nicht parentElement: das ist oft <picture> mit Höhe 0).
 // Ein requestAnimationFrame-Loop läuft nur, solange sich etwas bewegt; gerechnet wird nur für Rahmen im Fenster (IntersectionObserver).
-// Ausgegeben wird --py, das CSS setzt es als transform: translate3d(). Aus bei reduzierter Bewegung.
+// Ausgegeben wird --py, das CSS setzt es als transform: translate3d().
+// Seit 15.12.2026 (Wunsch der Agentur): läuft auch bei „Bewegung reduzieren“ (macOS/iOS-Bedienungshilfen, Windows „Animationseffekte“ aus)
+// in voller Stärke. Vorher (Runde 13, #62) dort mit halber Stärke, davor gar nicht. Seit demselben Tag richtet sich die ganze Website
+// nicht mehr nach dieser Einstellung (Slider, Karussells, Timeline, Einblenden beim Scrollen, siehe css/effects.css).
 (function () {
-  // Runde 13 (#62): Bei „Bewegung reduzieren“ (macOS/iOS-Bedienungshilfen, Windows „Animationseffekte“ aus) lief bisher gar kein Parallax –
-  // wahrscheinlichste Ursache, dass der Effekt im Meeting in Chrome/Comet fehlte. Jetzt läuft er dort mit halber Stärke statt gar nicht.
-  var SOFT = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1;
   var FRAME = '.hero__frame, .page-hero__frame, .career, .band, .mbanner, .know__media';
   var HEAD = '.hero__frame, .page-hero__frame, .career--head';
   var items = [];
@@ -408,7 +461,7 @@
     var frame = el.closest(FRAME);
     if (!frame) return;
     var head = frame.matches(HEAD);
-    items.push({ el: el, frame: frame, head: head, speed: (head ? 0.2 : 0.1) * SOFT, cur: 0, on: false });
+    items.push({ el: el, frame: frame, head: head, speed: head ? 0.2 : 0.1, cur: 0, on: false });
   });
   // Runde 10: auch alle übrigen Bildkacheln im Inhalt (Karten, Prozess, Collage, Projekt- und Ablaufbilder, Einzelbilder).
   // Das Bild wird leicht vergrößert (CSS: scale --px-scale), der Überstand ist der Spielraum; verschoben wird über die
@@ -419,10 +472,14 @@
     var el = frame.querySelector('img');
     if (!el) return;
     el.classList.add('px-img');
-    items.push({ el: el, frame: frame, head: false, scaled: true, speed: 0.08 * SOFT, cur: 0, on: false });
+    items.push({ el: el, frame: frame, head: false, scaled: true, speed: 0.08, cur: 0, on: false });
   });
   if (!items.length) return;
-  var running = false;
+  var running = false, lastT = 0;
+  // Nachziehen zeitbasiert (15.12.2026): vorher 12 % je Bild – auf 120/144/240-Hz-Monitoren lief der Effekt dadurch
+  // zwei- bis viermal so schnell aus und stoppte abrupt. Jetzt überall gleich weich; der alte Wert entsprach bei 60 Hz
+  // etwa 130 ms, 150 ms läuft eine Spur weicher aus (Zeitkonstante in ms, größer = weicher).
+  var TAU = 150;
 
   function target(o) {
     var box = o.frame.getBoundingClientRect();
@@ -433,19 +490,21 @@
     return Math.max(-max, Math.min(max, y));
   }
 
-  function frame() {
+  function frame(now) {
     var moving = false;
+    var k = 1 - Math.exp(-(lastT ? Math.min(64, now - lastT) : 16) / TAU);
+    lastT = now;
     items.forEach(function (o) {
       if (!o.on) return;
       var t = target(o);
-      o.cur += (t - o.cur) * 0.12;
+      o.cur += (t - o.cur) * k;
       if (Math.abs(t - o.cur) < 0.05) o.cur = t; else moving = true;
       o.el.style.setProperty('--py', o.cur.toFixed(2) + 'px');
     });
     running = moving;
-    if (moving) requestAnimationFrame(frame);
+    if (moving) requestAnimationFrame(frame); else lastT = 0;
   }
-  function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  function kick() { if (!running) { running = true; lastT = 0; requestAnimationFrame(frame); } }
 
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -467,7 +526,7 @@
 // Galerie-Reveal (Über uns „Unser Betrieb in Bildern“). Runde 13n: einfache, flüssige Variante statt 3D-Drehung mit Lerp je Frame
 // (die alte Fassung schrieb pro Frame Werte und las danach Positionen aus – Layout-Neuberechnung bei jedem Bild, wirkte stockend).
 // Jetzt: jedes Bild gleitet einmal beim Hereinscrollen von unten ein und blendet auf (nur transform/opacity, per CSS-Übergang),
-// je Reihe leicht versetzt (--rv-i). Bei „Bewegung reduzieren“ nur kurzes Einblenden ohne Bewegung.
+// je Reihe leicht versetzt (--rv-i).
 (function () {
   var lists = document.querySelectorAll('.reveal');
   if (!lists.length) return;
@@ -490,7 +549,7 @@
 
 // Hero-Slider (Startseite): Überblendung alle --slide-ms (7 s), Ken-Burns-Zoom und Fortschrittslinien über CSS (effects.css).
 // Das ausblendende Bild behält .is-leaving, damit sein Zoom während der Überblendung weiterläuft. Klick auf eine Linie springt zum Bild.
-// Pausiert bei verstecktem Tab (startet beim Zurückkommen das aktuelle Bild neu). Reduzierte Bewegung: kein Autoplay, Linien springen nur.
+// Pausiert bei verstecktem Tab (startet beim Zurückkommen das aktuelle Bild neu). Autoplay auch bei „Bewegung reduzieren“ (seit 15.12.2026).
 (function () {
   var box = document.querySelector('.hero__slides');
   var dotsBox = document.querySelector('.hero__dots');
@@ -498,8 +557,7 @@
   var slides = Array.prototype.slice.call(box.children);
   var dots = Array.prototype.slice.call(dotsBox.children);
   if (slides.length < 2) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var MS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--slide-ms')) || 7000;
+  var MS =parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--slide-ms')) || 7000;
   var i = 0, timer = 0;
   dotsBox.hidden = false;
 
@@ -519,7 +577,7 @@
     });
     restart(dots[i], 'is-active');
     clearTimeout(timer);
-    if (!reduce && !document.hidden) timer = setTimeout(function () { go(i + 1); }, MS);
+    if (!document.hidden) timer = setTimeout(function () { go(i + 1); }, MS);
   }
 
   dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
@@ -653,9 +711,8 @@
 // Karussells (Zertifikate, Partner): so viele Kopien der Liste anhängen, dass das Band auch bei wenigen Kacheln nahtlos endlos läuft
 // (Band mindestens Fensterbreite plus eine Runde). Eine Runde (--mq-shift) wird gemessen: Abstand vom ersten Original zur ersten Kopie.
 // Die Dauer wächst mit der Zahl der Kacheln (--mq-n × --mq-step), damit beide Bänder gleich schnell laufen. Erst dann startet die Animation (.is-ready).
-// Kopien sind für Screenreader unsichtbar (aria-hidden) und nicht per Tab erreichbar. Bei reduzierter Bewegung keine Kopien: das Band steht still.
+// Kopien sind für Screenreader unsichtbar (aria-hidden) und nicht per Tab erreichbar. Läuft auch bei „Bewegung reduzieren“ (seit 15.12.2026).
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('.marquee').forEach(function (box) {
     var track = box.querySelector('.marquee__track');
     if (!track || !track.children.length) return;
@@ -694,11 +751,10 @@
 // Schritte, deren Knoten darüber liegt, bekommen „is-on“ (Knoten orange, Bild federt herein); beim Hochscrollen geht es zurück.
 // Der Lacktropfen hängt am Ende der Füllung und streckt sich bei schnellem Scrollen (--drip, max. 1.9).
 // Stab, Füllung, Tropfen und End-Pille werden hier als versteckte Zeile eingefügt, damit sie nicht in jeder Seite stehen müssen.
-// Bei reduzierter Bewegung: Stab voll, alle Schritte erreicht, kein Tropfen und kein Scroll-Listener.
+// Läuft auch bei „Bewegung reduzieren“ (seit 15.12.2026; vorher dort Stab voll, alle Schritte erreicht, kein Tropfen).
 (function () {
   var lists = Array.prototype.slice.call(document.querySelectorAll('.steps--rail'));
   if (!lists.length) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DROP = '<svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 0C13 0 0 15 0 22a13 12 0 0 0 26 0C26 15 13 0 13 0z" fill="currentColor"/>' +
     '<ellipse cx="8.5" cy="21" rx="2.6" ry="4" fill="#fff" opacity=".45"/></svg>';
   var line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-line')) || 60) / 100;
@@ -745,19 +801,6 @@
       r.ul.classList.toggle('is-done', fill >= 1);
       r.offs.forEach(function (o, i) { r.items[i].classList.toggle('is-on', base + o <= y); });
     });
-  }
-
-  if (reduce) {
-    rails.forEach(function (r) {
-      r.items.forEach(function (li) { li.classList.add('is-on'); });
-      r.ul.style.setProperty('--fill', 1);
-      r.ul.classList.add('is-done');
-    });
-    var remeasure = function () { rails.forEach(measure); };
-    if ('ResizeObserver' in window) rails.forEach(function (r) { new ResizeObserver(remeasure).observe(r.ul); });
-    window.addEventListener('resize', remeasure);
-    remeasure();
-    return;
   }
 
   var ticking = false, settle = 0;

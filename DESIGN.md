@@ -265,14 +265,15 @@ Alle Kachel-Bilder füllen ihren Rahmen mit `object-fit: cover`. Die Größe der
 
 ## KI-Kennzeichnung (Art. 50 KI-VO, seit 15.12.2026)
 
-- **Label am Bild:** Ein KI-erzeugtes Bild bekommt oben rechts im Bildrahmen ein `.ki-label`, direkt nach `<span class="wm">`: `<span class="ki-label" title="…" aria-hidden="true">KI-generiert</span>`.
+- **Label am Bild:** Ein KI-erzeugtes oder KI-bearbeitetes Bild bekommt oben rechts im Bildrahmen ein `.ki-label`, direkt nach `<span class="wm">`: `<span class="ki-label" title="…" aria-hidden="true">KI-generiert</span>`.
   - Maße: rund 95 × 18 px, 10 px Schrift, Versalien per CSS, dunkles Glas (`--ki-label-bg`).
   - Lage: oben, weil unten die Glaskachel (Typ C) und das Schriftzug-Logo (`.wm`) liegen.
   - Ein echtes, mit KI bearbeitetes Foto trägt stattdessen „KI-bearbeitet“.
-- **Je Bild entscheiden, nie je Kacheltyp:** Ein echtes Foto bekommt kein Label, auch wenn es in derselben Kachelart steht wie ein KI-Bild.
-- **alt-Text:** Er nennt die Herkunft („… (KI-generierte Darstellung)“). Das Label selbst ist `aria-hidden`.
+  - Ausnahmen bei Porträts, damit das Gesicht frei bleibt: Startseite in der Bildunterschrift über dem Namen, Karriere mittig auf der Unterkante des runden Bildes.
+- **Je Bild entscheiden, nie je Kacheltyp:** Ein echtes, unverändertes Foto bekommt kein Label, auch wenn es in derselben Kachelart steht wie ein KI-Bild.
+- **alt-Text:** Er nennt die Herkunft („… (KI-generierte Darstellung)“, „… (Foto mit KI bearbeitet)“). Das Label selbst ist `aria-hidden`.
 - **Nachweis:** Jedes KI-Bild steht im Impressum unter „Bildnachweise und KI-Kennzeichnung“ (`impressum.html#bildnachweise`) und mit Herkunft in der Bilder-Übersicht.
-- **Aktuell:** Bild 221 (Schadenkalkulation) auf der Startseite (Typ C) und im Unfall-Ablauf (Typ B).
+- **Aktuell:** „KI-generiert“: 221 (Schadenkalkulation) auf der Startseite (Typ C) und im Unfall-Ablauf (Typ B). „KI-bearbeitet“: 223 und 224 (Porträts) auf Startseite, Über uns und Karriere.
 
 ## Zertifikate und Partner
 
