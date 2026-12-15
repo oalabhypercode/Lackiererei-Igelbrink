@@ -168,6 +168,60 @@
   req();
 })();
 
+// Weiches Scrollen mit Nachlauf (15.12.2026, Wunsch der Agentur): Mausrad und Trackpad verschieben nicht mehr sofort die Seite,
+// sondern ein Ziel; die Seite gleitet gedämpft dorthin und läuft weich aus (exponentielle Dämpfung, unabhängig von der Bildrate
+// des Monitors). Parallax und Einblenden folgen dadurch ebenfalls weich. Nur mit Maus/Trackpad (hover + pointer:fine).
+// Unverändert nativ: Touch, Tastatur, Scrollbalken, Anker-Links, „Nach oben“, Strg+Rad (Zoom), waagerechtes Scrollen,
+// Elemente, die selbst scrollen (Dialog, Textfeld, Menü), und eine gesperrte Seite (Dialog offen).
+// Jedes fremde Scrollen (z. B. Pfeiltasten oder Ziehen am Balken) beendet den Nachlauf sofort.
+(function () {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var TAU = 180;          // Zeitkonstante der Dämpfung in ms: größer = längerer, weicherer Nachlauf (zum Feintunen)
+  var LINE = 33;          // Pixel je „Zeile“, falls der Browser das Rad in Zeilen meldet (z. B. Firefox)
+  var root = document.documentElement;
+  var target = 0, cur = 0, set = -1, lastT = 0, running = false;
+
+  function maxY() { return Math.max(0, root.scrollHeight - window.innerHeight); }
+  function locked() { return getComputedStyle(root).overflowY === 'hidden' || !!document.querySelector('dialog[open]'); }
+  // Kann ein Element unter dem Mauszeiger selbst in diese Richtung scrollen? Dann bleibt es beim nativen Scrollen.
+  function scrollsItself(el, dy) {
+    for (; el && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 1 && /(auto|scroll|overlay)/.test(getComputedStyle(el).overflowY)) {
+        if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+      }
+    }
+    return false;
+  }
+  function frame(now) {
+    if (!running) return;
+    var dt = lastT ? Math.min(64, now - lastT) : 16;
+    lastT = now;
+    cur += (target - cur) * (1 - Math.exp(-dt / TAU));
+    if (Math.abs(target - cur) < 0.4) cur = target;
+    set = cur;
+    window.scrollTo(0, cur);
+    if (cur === target) { running = false; return; }
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('wheel', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    if (locked() || scrollsItself(e.target, e.deltaY)) return;
+    e.preventDefault();
+    var dy = e.deltaY * (e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? window.innerHeight : 1);
+    if (!running) { cur = target = window.scrollY; lastT = 0; }   // Start an der echten Position (nach Tastatur, Balken, Anker)
+    target = Math.max(0, Math.min(maxY(), target + dy));
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }, { passive: false });
+
+  window.addEventListener('scroll', function () {
+    if (running && Math.abs(window.scrollY - set) > 2) running = false;   // fremdes Scrollen: Nachlauf abbrechen
+  }, { passive: true });
+  window.addEventListener('touchstart', function () { running = false; }, { passive: true });
+  window.addEventListener('resize', function () { target = Math.min(target, maxY()); });
+})();
+
 // Footer: Live-Status der Öffnungszeiten (Mo–Fr 08:00–17:00, Zeit in Dülmen).
 // Ohne JavaScript bleibt das Badge versteckt, die Zeiten stehen trotzdem da. Aktualisiert sich jede Minute.
 // Gilt für alle Badges mit data-open-status (Footer und Info-Leiste).
@@ -421,7 +475,11 @@
     items.push({ el: el, frame: frame, head: false, scaled: true, speed: 0.08, cur: 0, on: false });
   });
   if (!items.length) return;
-  var running = false;
+  var running = false, lastT = 0;
+  // Nachziehen zeitbasiert (15.12.2026): vorher 12 % je Bild – auf 120/144/240-Hz-Monitoren lief der Effekt dadurch
+  // zwei- bis viermal so schnell aus und stoppte abrupt. Jetzt überall gleich weich; der alte Wert entsprach bei 60 Hz
+  // etwa 130 ms, 150 ms läuft eine Spur weicher aus (Zeitkonstante in ms, größer = weicher).
+  var TAU = 150;
 
   function target(o) {
     var box = o.frame.getBoundingClientRect();
@@ -432,19 +490,21 @@
     return Math.max(-max, Math.min(max, y));
   }
 
-  function frame() {
+  function frame(now) {
     var moving = false;
+    var k = 1 - Math.exp(-(lastT ? Math.min(64, now - lastT) : 16) / TAU);
+    lastT = now;
     items.forEach(function (o) {
       if (!o.on) return;
       var t = target(o);
-      o.cur += (t - o.cur) * 0.12;
+      o.cur += (t - o.cur) * k;
       if (Math.abs(t - o.cur) < 0.05) o.cur = t; else moving = true;
       o.el.style.setProperty('--py', o.cur.toFixed(2) + 'px');
     });
     running = moving;
-    if (moving) requestAnimationFrame(frame);
+    if (moving) requestAnimationFrame(frame); else lastT = 0;
   }
-  function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  function kick() { if (!running) { running = true; lastT = 0; requestAnimationFrame(frame); } }
 
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
