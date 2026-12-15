@@ -396,11 +396,11 @@
 // und nie mehr als der Überstand des Bildes über seinen Rahmen, damit kein Rand sichtbar wird).
 // Der Rahmen wird über closest() bestimmt (nicht parentElement: das ist oft <picture> mit Höhe 0).
 // Ein requestAnimationFrame-Loop läuft nur, solange sich etwas bewegt; gerechnet wird nur für Rahmen im Fenster (IntersectionObserver).
-// Ausgegeben wird --py, das CSS setzt es als transform: translate3d(). Aus bei reduzierter Bewegung.
+// Ausgegeben wird --py, das CSS setzt es als transform: translate3d().
+// Seit 15.12.2026 (Wunsch der Agentur): läuft auch bei „Bewegung reduzieren“ (macOS/iOS-Bedienungshilfen, Windows „Animationseffekte“ aus)
+// in voller Stärke. Vorher (Runde 13, #62) dort mit halber Stärke, davor gar nicht. Die übrigen Effekte (Einblenden beim Scrollen,
+// Karussells, Timeline, Hover-Zooms) richten sich weiter nach der Einstellung.
 (function () {
-  // Runde 13 (#62): Bei „Bewegung reduzieren“ (macOS/iOS-Bedienungshilfen, Windows „Animationseffekte“ aus) lief bisher gar kein Parallax –
-  // wahrscheinlichste Ursache, dass der Effekt im Meeting in Chrome/Comet fehlte. Jetzt läuft er dort mit halber Stärke statt gar nicht.
-  var SOFT = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1;
   var FRAME = '.hero__frame, .page-hero__frame, .career, .band, .mbanner, .know__media';
   var HEAD = '.hero__frame, .page-hero__frame, .career--head';
   var items = [];
@@ -408,7 +408,7 @@
     var frame = el.closest(FRAME);
     if (!frame) return;
     var head = frame.matches(HEAD);
-    items.push({ el: el, frame: frame, head: head, speed: (head ? 0.2 : 0.1) * SOFT, cur: 0, on: false });
+    items.push({ el: el, frame: frame, head: head, speed: head ? 0.2 : 0.1, cur: 0, on: false });
   });
   // Runde 10: auch alle übrigen Bildkacheln im Inhalt (Karten, Prozess, Collage, Projekt- und Ablaufbilder, Einzelbilder).
   // Das Bild wird leicht vergrößert (CSS: scale --px-scale), der Überstand ist der Spielraum; verschoben wird über die
@@ -419,7 +419,7 @@
     var el = frame.querySelector('img');
     if (!el) return;
     el.classList.add('px-img');
-    items.push({ el: el, frame: frame, head: false, scaled: true, speed: 0.08 * SOFT, cur: 0, on: false });
+    items.push({ el: el, frame: frame, head: false, scaled: true, speed: 0.08, cur: 0, on: false });
   });
   if (!items.length) return;
   var running = false;

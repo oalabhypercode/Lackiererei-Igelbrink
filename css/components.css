@@ -433,7 +433,7 @@ html:has(.contact[open]){overflow:hidden}   /* Seite dahinter scrollt nicht mit 
 .sec-head h2,.prose p:first-of-type,.contact__title,.kt-block h3,.kt-map__title{color:var(--heading)}
 
 /* ---------- Parallax (js/main.js, Abschnitt „Parallax“): --py verschiebt das Bild über transform: translate3d(), weich nachgezogen.
-   Die Bilder sind etwas höher als ihr Rahmen, damit beim Verschieben kein Rand sichtbar wird. Ohne JS bzw. bei reduzierter Bewegung bleibt --py 0. ---------- */
+   Die Bilder sind etwas höher als ihr Rahmen, damit beim Verschieben kein Rand sichtbar wird. Ohne JS bleibt --py 0. ---------- */
 .page-hero__img img,.career__img img,.band__img img,.mbanner__bg img,.know__media img{transform:translate3d(0,var(--py,0px),0);will-change:transform}
 .band__img img,.career__img img{inset:-14% 0;height:128%}
 
@@ -1275,9 +1275,9 @@ html:has(.lightbox[open]){overflow:hidden}
 .xlink .text-link{white-space:nowrap}
 
 /* Parallax auf Bildkacheln im Inhalt (Runde 10, js/main.js): 12 % größer, Verschiebung um max. 6 % der Bildhöhe über translate.
-   scale/translate sind eigene Eigenschaften und addieren sich zu vorhandenen Hover-transforms. Bei reduzierter Bewegung aus. */
+   scale/translate sind eigene Eigenschaften und addieren sich zu vorhandenen Hover-transforms.
+   Seit 15.12.2026: auch bei „Bewegung reduzieren“ in voller Stärke (vorher scale 1.06 und halbe Geschwindigkeit, siehe js/main.js). */
 .px-img{scale:1.12;translate:0 var(--py,0px);will-change:translate}
-@media (prefers-reduced-motion:reduce){.px-img{scale:1.06}}   /* Runde 13 (#62): halbe Stärke statt aus (js/main.js SOFT) */
 
 /* =====================================================================
    RUNDE 11
