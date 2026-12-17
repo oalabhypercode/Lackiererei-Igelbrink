@@ -350,11 +350,6 @@
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     date.min = d.toISOString().slice(0, 10);
   }
-
-  form.addEventListener('submit', function (e) {
-    // TODO: Formular-Versand anbinden (serverseitig, mit Spam-Schutz). Bis dahin wird nichts gesendet.
-    e.preventDefault();
-  });
 })();
 
 // Formulare mit data-kanal (Kontaktformular im Dialog, Bewerbung auf karriere.html):
@@ -380,6 +375,7 @@
 
     tel.addEventListener('input', checkChannel);
     mail.addEventListener('input', checkChannel);
+    form.addEventListener('reset', function () { checked = false; setTimeout(checkChannel, 0); });
     form.querySelector('[type="submit"]').addEventListener('click', function () {
       checked = true;
       checkChannel();
@@ -392,12 +388,14 @@
     var allowed = (input.getAttribute('accept') || '').split(',').filter(function (a) { return a.charAt(0) === '.'; });
     var error = document.getElementById(input.id + '-error');
     input.addEventListener('change', function () {
-      var msg = '';
+      var msg = '', sum = 0;
       Array.prototype.forEach.call(input.files, function (file) {
+        sum += file.size;
         var ext = '.' + file.name.split('.').pop().toLowerCase();
         if (allowed.length && allowed.indexOf(ext) < 0) msg = '„' + file.name + '“ hat ein anderes Format. Bitte nur PDF, JPG oder PNG.';
         else if (file.size > max) msg = '„' + file.name + '“ ist größer als ' + input.getAttribute('data-max-mb') + ' MB. Bitte eine kleinere Datei wählen.';
       });
+      if (!msg && (input.files.length > 5 || sum > 15 * 1024 * 1024)) msg = 'Bitte höchstens 5 Dateien mit zusammen 15 MB.';   // Grenzen wie in formular.php
       input.setCustomValidity(msg);
       input.setAttribute('aria-invalid', msg ? 'true' : 'false');
       if (error) { error.textContent = msg; error.hidden = !msg; }
@@ -424,6 +422,7 @@
       set.setAttribute('aria-invalid', show ? 'true' : 'false');
     }
     set.addEventListener('change', check);
+    form.addEventListener('reset', function () { checked = false; setTimeout(check, 0); });
     submit.addEventListener('click', function () { checked = true; check(); });
     // Kein eigener Fehler-Tooltip des Browsers zusätzlich zur sichtbaren Meldung: nur Fokus setzen
     boxes[0].addEventListener('invalid', function (e) { e.preventDefault(); checked = true; check(); boxes[0].focus(); });
@@ -916,12 +915,76 @@
   });
 })();
 
-// Formulare direkt auf der Seite (Online-Termin, Widerrufsformular): Versand ist noch nicht angebunden.
+// Formular-Versand (form[data-versand]: Anfrage im Dialog, Online-Termin, Bewerbung, Widerruf) an formular.php (Netcup-Webhosting).
+// Die Antwort kommt als JSON { ok, meldung }. Erfolg ersetzt das Formular, ein Fehler steht über dem Button, die Eingaben bleiben dann stehen.
+// Antwortet der Server anders (z. B. in der Vorschau ohne PHP), erscheinen Telefon und E-Mail. Ohne JavaScript sendet der Browser das Formular selbst.
 (function () {
-  document.querySelectorAll('form[data-form-todo]').forEach(function (form) {
+  if (!window.fetch || !window.FormData) return;
+  var start = Date.now();
+  document.querySelectorAll('form[data-versand]').forEach(function (form) {
+    var button = form.querySelector('[type="submit"]');
+    var label = button.textContent;
+    var busy = false;
+    var error = document.createElement('p');
+    error.className = 'field--full field__error';
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+    button.parentNode.parentNode.insertBefore(error, button.parentNode);
+    var done = document.createElement('div');
+    done.className = 'form__done';
+    done.setAttribute('role', 'status');
+    done.tabIndex = -1;
+    done.hidden = true;
+    form.parentNode.insertBefore(done, form.nextSibling);
+
+    function link(href, text) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = text;
+      return a;
+    }
+    function showError(text) {
+      error.textContent = '';
+      if (text) error.textContent = text;
+      else error.append('Das Formular konnte gerade nicht gesendet werden. Telefon: ', link('tel:+4925947843823', '02594 7843823'),
+        ', E-Mail: ', link('mailto:info@lackiertechnik-igelbrink.de', 'info@lackiertechnik-igelbrink.de'));
+      error.hidden = false;
+      error.scrollIntoView({ block: 'nearest' });
+    }
+
     form.addEventListener('submit', function (e) {
-      // TODO: Formular-Versand anbinden (serverseitig, mit Spam-Schutz). Bis dahin wird nichts gesendet.
       e.preventDefault();
+      if (busy) return;
+      busy = true;
+      error.hidden = true;
+      button.textContent = 'Wird gesendet …';
+      button.setAttribute('aria-disabled', 'true');
+      var data = new FormData(form);
+      data.append('dauer', String(Math.round((Date.now() - start) / 1000)));
+      fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (!r || !r.ok) { showError(r && r.meldung); return; }
+          done.textContent = r.meldung;
+          done.hidden = false;
+          form.parentNode.classList.add('is-sent');
+          form.reset();
+          done.focus({ preventScroll: true });
+          done.scrollIntoView({ block: 'nearest' });
+        })
+        .catch(function () { showError(''); })
+        .then(function () {
+          busy = false;
+          button.textContent = label;
+          button.removeAttribute('aria-disabled');
+        });
+    });
+
+    // Im Dialog nach dem Schließen wieder das leere Formular zeigen
+    var dialog = form.closest('dialog');
+    if (dialog) dialog.addEventListener('close', function () {
+      form.parentNode.classList.remove('is-sent');
+      done.hidden = true;
     });
   });
 })();

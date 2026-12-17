@@ -2011,3 +2011,14 @@ html.is-scrolled:has(.page-glow)::before{opacity:1}
 .contact-person__photo .ki-label{top:auto;right:auto;bottom:0;left:50%;translate:-50% 0}
 /* Sprungziele in Rechtstexten (z. B. impressum.html#bildnachweise, datenschutz.html#google-maps) nicht unter der Navigation */
 .legal-text [id]{scroll-margin-top:calc(var(--hdr) + 16px)}
+
+/* ---------- Formular-Versand (js/main.js, formular.php) ---------- */
+/* Spam-Schutz: Feld nur für Programme, für Menschen unsichtbar und nicht erreichbar */
+.field--leer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.field__error a{color:inherit;font-weight:700}
+.btn[aria-disabled="true"]{opacity:.7;cursor:progress}
+.form__done{margin-top:14px;padding:20px 22px;border-radius:var(--radius);border-top:var(--card-top);background:var(--accent-soft);color:var(--heading);font-size:1.08rem;font-weight:600;line-height:1.5}
+.form__done[hidden]{display:none}
+.form__done:focus{outline:none}
+.form__done:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.is-sent>.form,.is-sent>.contact__lead,.is-sent>.contact__hint{display:none}

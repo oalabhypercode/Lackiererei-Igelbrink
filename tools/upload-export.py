@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Upload-Ordner für Netlify (Drag & Drop) bzw. FTP erzeugen – Launch-Check S2/S5.
+"""Upload-Ordner für das Netcup-Webhosting (SFTP) erzeugen – Launch-Check S2/S5.
 
 Kopiert nur, was ausgeliefert werden soll, und entfernt dabei alle Kommentare aus HTML, CSS und JS
-(Arbeitsnotizen, Namen, Aufgabennummern). Die Projektdateien bleiben unverändert.
+(Arbeitsnotizen, Namen, Aufgabennummern). Interne Links bekommen die endgültige Form ohne .html
+(kontakt.html → /kontakt), sonst liefe jeder Klick über eine Weiterleitung der .htaccess.
+Die Projektdateien bleiben unverändert.
 
 Aufruf (im Projektordner):
     python3 tools/upload-export.py ../upload-igelbrink-JJJJ-MM-TT
 
 Nicht kopiert: _archive/, bilder-originale/, Claude outputs/, tools/, .git/, *.md, .DS_Store,
-bilder-uebersicht.html, LIESMICH.txt sowie Bilder/Fonts, die keine ausgelieferte Datei referenziert.
+bilder-uebersicht.html, LIESMICH.txt, die Netlify-Dateien _headers und _redirects (ersetzt durch .htaccess)
+sowie Bilder/Fonts, die keine ausgelieferte Datei referenziert.
 """
 import os, re, sys, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_HTML = {'bilder-uebersicht.html'}
-ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'llms.txt']
+ROOT_FILES = ['.htaccess', 'formular.php', 'robots.txt', 'sitemap.xml', 'llms.txt']
 
 
 # ---------- Kommentare entfernen ----------
@@ -134,6 +137,16 @@ def strip_js(s):
     return s
 
 
+# ---------- Links ohne .html ----------
+
+def clean_links(s):
+    # gilt für HTML und für CSS-Selektoren wie a[href="agb.html"]
+    def ziel(m):
+        seite = '' if m.group(2) == 'index' else m.group(2)
+        return m.group(1) + '/' + seite
+    return re.sub(r'(href=")/?([a-z0-9-]+)\.html(?=["#?])', ziel, s)
+
+
 # ---------- Dateiliste ----------
 
 def referenced_assets(texts):
@@ -172,14 +185,14 @@ def main():
     for f in html + css + js + [x for x in ROOT_FILES if x in texts]:
         t = texts[f]
         if f.endswith('.html'):
-            t = strip_html(t)
+            t = clean_links(strip_html(t))
         elif f.endswith('.css'):
-            t = strip_css(t)
+            t = clean_links(strip_css(t))
         elif f.endswith('.js'):
             t = strip_js(t)
         out = os.path.join(dest, f)
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        open(out, 'w', encoding='utf-8').write(t)
+        open(out, 'w', encoding='utf-8', newline='\n').write(t)
         written.append(f)
         stripped[f] = t
 

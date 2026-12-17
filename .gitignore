@@ -16,3 +16,6 @@ assets/img/betrieb-aussenansicht-*.jpg
 assets/img/classic-cars-ferrari-*.jpg
 Claude outputs/
 _archive/
+
+# Zugangsdaten des Formularversands, liegen nur auf dem Server
+igelbrink-formular.php

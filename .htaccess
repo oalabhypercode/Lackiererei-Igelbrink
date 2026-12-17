@@ -1,0 +1,88 @@
+# Netcup-Webhosting (Apache): Weiterleitungen, Adressen ohne .html, Sicherheits-Header und Cache.
+# Ersetzt die Netlify-Dateien _redirects und _headers (werden auf Netcup nicht gelesen und nicht hochgeladen).
+# Nach dem Hochladen prüfen:  python tools/check-live.py https://<Testadresse>
+# Von HTTP auf HTTPS leitet die Netcup-Oberfläche um (SSL/TLS-Zertifikate, „Redirect from http to https“), nicht diese Datei.
+
+AddDefaultCharset UTF-8
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
+AddType video/mp4 .mp4
+
+ErrorDocument 403 /404.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# Interne Umleitungen (z. B. auf /404.html) nicht noch einmal durch die Regeln schicken, sonst droht eine Schleife
+RewriteCond %{ENV:REDIRECT_STATUS} .
+RewriteRule ^ - [L]
+
+# Zertifikatsprüfung von Let's Encrypt nie umleiten
+RewriteRule ^\.well-known/ - [L]
+
+# Arbeitsdateien nicht ausliefern, auch wenn sie versehentlich hochgeladen wurden
+RewriteRule (^|/)\. - [R=404,L]
+RewriteRule ^(archiv|_archive|tools|bilder-originale)(/|$) - [R=404,L]
+RewriteRule ^(_headers|_redirects|DESIGN\.md|bilder-uebersicht(\.html)?|404(\.html)?)$ - [R=404,L]
+# Kein Verzeichnis-Inhalt für Bild- und Codeordner
+RewriteRule ^(assets(/img|/fonts)?|css|js)/?$ - [R=404,L]
+
+# www auf die Hauptadresse ohne www
+RewriteCond %{HTTP_HOST} ^www\.lackiertechnik-igelbrink\.de$ [NC]
+RewriteRule ^(.*)$ https://lackiertechnik-igelbrink.de/$1 [R=301,L]
+
+# Alte WordPress-Adressen auf die neuen Seiten (Stand 14.12.2026)
+RewriteRule ^services/?$                          /service                 [R=301,L]
+RewriteRule ^leistungen/?$                        /service                 [R=301,L]
+RewriteRule ^leistungen/(unfallinstandsetzung|wohnmobil-service|unterbodenschutz|oldtimerlackierung)/?$ /$1 [R=301,L]
+RewriteRule ^karmann-chia-cabriolet/?$            /karmann-ghia-cabriolet  [R=301,L]
+RewriteRule ^kopie-datenschutz/?$                 /vertrag-widerrufen      [R=301,L]
+RewriteRule ^(2025/03/10/)?porsche-356/?$         /projekte                [R=301,L]
+RewriteRule ^startseite/?$                        /                        [R=301,L]
+RewriteRule ^sitemap_index\.xml$                  /sitemap.xml             [R=301,L]
+
+# Eine Adresse je Seite: /index.html → /, /kontakt.html → /kontakt, /kontakt/ → /kontakt
+RewriteCond %{THE_REQUEST} \s/index(\.html)?[?\s] [NC]
+RewriteRule ^index(\.html)?$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \.html[?\s] [NC]
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^([a-z0-9-]+)\.html$ /$1 [R=301,L]
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
+
+# /kontakt liefert kontakt.html aus
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^([a-z0-9-]+)$ $1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+# CSP: nur eigene Dateien. Ausnahme: Google-Maps-Karte auf der Kontaktseite (lädt erst nach Klick).
+# data: bei Bildern wird für die SVG-Masken in components.css gebraucht.
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+# HSTS nur hier setzen, den HSTS-Schalter in der Netcup-Oberfläche auslassen (sonst doppelt)
+Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+
+# Cache: Seiten immer frisch, CSS/JS tragen ?v=, Schriften ändern sich nicht, Bilder 30 Tage
+<FilesMatch "\.(html|xml|txt)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+<FilesMatch "\.(css|js|woff2)$">
+Header set Cache-Control "public, max-age=31536000"
+</FilesMatch>
+<FilesMatch "\.(webp|jpe?g|png|svg|mp4)$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+</IfModule>
+
+<IfModule mod_filter.c>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript image/svg+xml
+</IfModule>
+</IfModule>
