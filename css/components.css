@@ -1959,8 +1959,9 @@ html.is-scrolled:has(.page-glow)::before{opacity:1}
   .lk-list--steps .lk{align-items:stretch}
   .lk-list--steps .lk__img{aspect-ratio:auto;height:auto;align-self:stretch;min-height:clamp(400px,30vw,500px)}
 }
-/* Runde 31: Schwerpunkte + Weitere Leistungen – Kacheltitel fett (Abstände unverändert, s. Messung im PROGRESS) */
-.cards--5 .glass-tile h3,.cards--more .glass-tile h3{font-weight:700;letter-spacing:0}
+/* Runde 31: Schwerpunkte + Weitere Leistungen – Kacheltitel fett (Abstände unverändert, s. Messung im PROGRESS).
+   Runde 35: auch Über uns – „Was wir anbieten“ (.cards--4) und „Ihre Ansprechpartner“ (.svc--portrait) */
+.cards--5 .glass-tile h3,.cards--more .glass-tile h3,.cards--4 .glass-tile h3,.svc--portrait .glass-tile h3{font-weight:700;letter-spacing:0}
 .svc__img img[src*="177-hub-marko-karosserie"]{object-position:62% 50%}
 /* Runde 31: Unfall „Ablauf im Detail“ – fünf Kacheln, die fünfte mittig unter den anderen; Fließtext; IL-Symbol oben rechts wie service.html */
 @media (min-width:1101px){.lk-list--steps .lk:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - var(--card-gap)) / 2)}}
