@@ -46,6 +46,26 @@ jobs:
             echo "::error::Der FTP-Benutzer landet nicht in httpdocs. Basisverzeichnis im Netcup-Panel prüfen."; exit 1
           fi
 
+      # Der Upload vergleicht mit seiner Merkliste auf dem Server. Fehlt sie (erster Lauf), kappt der
+      # Netcup-Server die Verbindung (ECONNRESET). Deshalb hier einmalig leer anlegen, dann wird alles übertragen.
+      - name: Merkliste für den Upload bereitstellen
+        env:
+          BENUTZER: ${{ secrets.NETCUP_FTP_BENUTZER }}
+          PASSWORT: ${{ secrets.NETCUP_FTP_PASSWORT }}
+        run: |
+          liste=ftp://af9b8.netcup.net/.ftp-deploy-sync-state.json
+          code=0
+          curl -sS --ssl-reqd --max-time 60 --user "$BENUTZER:$PASSWORT" -o stand.json "$liste" || code=$?
+          if [ "$code" -eq 0 ]; then
+            echo "Merkliste vorhanden, es werden nur Änderungen übertragen."
+          elif [ "$code" -eq 78 ]; then
+            echo "Noch keine Merkliste, lege eine leere an. Dieser Lauf überträgt alle Dateien."
+            echo '{"description":"Merkliste des Uploads, nicht löschen","version":"1.0.0","generatedTime":0,"data":[]}' > stand.json
+            curl -sS --ssl-reqd --max-time 60 --user "$BENUTZER:$PASSWORT" -T stand.json "$liste"
+          else
+            echo "::error::Merkliste nicht lesbar (curl-Fehler $code), Upload abgebrochen."; exit 1
+          fi
+
       - name: Geänderte Dateien hochladen
         uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
         with:
