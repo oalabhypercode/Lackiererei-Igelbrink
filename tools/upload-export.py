@@ -10,14 +10,18 @@ Aufruf (im Projektordner):
     python3 tools/upload-export.py ../upload-igelbrink-JJJJ-MM-TT
 
 Nicht kopiert: _archive/, bilder-originale/, Claude outputs/, tools/, .git/, *.md, .DS_Store,
-bilder-uebersicht.html, LIESMICH.txt, die Netlify-Dateien _headers und _redirects (ersetzt durch .htaccess)
-sowie Bilder/Fonts, die keine ausgelieferte Datei referenziert.
+bilder-uebersicht.html, LIESMICH.txt, die Netlify-Dateien _headers und _redirects (ersetzt durch .htaccess),
+die Vorher-/Nachher-Bilder unter .well-known/ sowie Bilder/Fonts, die keine ausgelieferte Datei referenziert.
+
+Unverändert mit dabei: .well-known/notetree-business.json. An dieser Datei ist auf der Live-Seite zu erkennen,
+welcher geprüfte Stand online ist („Live schalten“ in service.oalab.de). Nicht herausnehmen.
 """
 import os, re, sys, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_HTML = {'bilder-uebersicht.html'}
 ROOT_FILES = ['.htaccess', 'formular.php', 'robots.txt', 'sitemap.xml', 'llms.txt']
+NACHWEIS = '.well-known/notetree-business.json'
 
 
 # ---------- Kommentare entfernen ----------
@@ -214,6 +218,13 @@ def main():
         os.makedirs(os.path.dirname(out), exist_ok=True)
         shutil.copy2(src, out)
         written.append(a)
+
+    # Nachweis des geprüften Stands, byteweise gleich (fehlt nur, solange es noch keine Service-Anfrage gab)
+    if os.path.isfile(os.path.join(ROOT, NACHWEIS)):
+        out = os.path.join(dest, NACHWEIS)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        shutil.copyfile(os.path.join(ROOT, NACHWEIS), out)
+        written.append(NACHWEIS)
 
     size = sum(os.path.getsize(os.path.join(dest, f)) for f in written)
     print(f'{len(written)} Dateien, {size / 1024 / 1024:.1f} MB -> {dest}')
