@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Prüft die hochgeladene Website: Seiten, Weiterleitungen, Sicherheits-Header, 404 und gesperrte Dateien.
+"""Prüft die hochgeladene Website: Seiten, Weiterleitungen, Sicherheits-Header, 404, gesperrte Dateien und den Nachweis
+des geprüften Stands (.well-known/notetree-business.json, für „Live schalten“ in service.oalab.de).
 
 Aufruf im Projektordner, zuerst mit der Testadresse von Netcup, nach der DNS-Umstellung mit der echten Domain:
     python tools/check-live.py https://lackiertechnik-igelbrink.de
@@ -84,6 +85,10 @@ def main():
         if basis.startswith('https'):
             w = k.get('strict-transport-security', [])
             pruefe(len(w) == 1, f'{p}: Header strict-transport-security ' + ('fehlt' if not w else 'doppelt'))
+    nachweis = os.path.join(ROOT, '.well-known', 'notetree-business.json')
+    if os.path.isfile(nachweis):
+        s, k, inhalt = holen(basis, '/.well-known/notetree-business.json', ip)
+        pruefe(s == 200 and inhalt == open(nachweis, 'rb').read(), f'Nachweisdatei: Status {s} oder anderer Stand als im Projektordner')
     s, k, inhalt = holen(basis, '/formular.php', ip)
     pruefe(s == 405 and b'<?php' not in inhalt, f'/formular.php: Status {s} statt 405, PHP läuft nicht richtig')
     s, k, _ = holen(basis, '/llms.txt', ip)

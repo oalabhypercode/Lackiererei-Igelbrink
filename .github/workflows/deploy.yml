@@ -1,0 +1,79 @@
+# Jeder Push auf main baut die Website und lädt sie zu Netcup hoch (httpdocs).
+# Zugangsdaten: GitHub → Settings → Secrets and variables → Actions
+#   NETCUP_FTP_BENUTZER und NETCUP_FTP_PASSWORT (eigener FTP-Benutzer, nur für httpdocs)
+# igelbrink-formular.php mit dem E-Mail-Passwort liegt neben httpdocs und wird hier nie angefasst.
+name: Website zu Netcup hochladen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# nie zwei Uploads gleichzeitig, ein laufender wird zu Ende geführt
+concurrency:
+  group: netcup
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Projekt holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: projekt
+          persist-credentials: false
+
+      - name: Website bauen
+        run: python3 projekt/tools/upload-export.py upload
+
+      - name: Zugang und Zielordner prüfen
+        env:
+          BENUTZER: ${{ secrets.NETCUP_FTP_BENUTZER }}
+          PASSWORT: ${{ secrets.NETCUP_FTP_PASSWORT }}
+        run: |
+          if [ -z "$BENUTZER" ] || [ -z "$PASSWORT" ]; then
+            echo "::error::NETCUP_FTP_BENUTZER oder NETCUP_FTP_PASSWORT fehlt in den GitHub-Secrets."; exit 1
+          fi
+          if ! liste=$(curl -sS --ssl-reqd --max-time 60 --list-only --user "$BENUTZER:$PASSWORT" ftp://af9b8.netcup.net/); then
+            echo "::error::Anmeldung am Netcup-FTP fehlgeschlagen."; exit 1
+          fi
+          if ! printf '%s\n' "$liste" | tr -d '\r' | grep -qx 'formular.php'; then
+            echo "::error::Der FTP-Benutzer landet nicht in httpdocs. Basisverzeichnis im Netcup-Panel prüfen."; exit 1
+          fi
+
+      # Der Upload vergleicht mit seiner Merkliste auf dem Server. Fehlt sie (erster Lauf), kappt der
+      # Netcup-Server die Verbindung (ECONNRESET). Deshalb hier einmalig leer anlegen, dann wird alles übertragen.
+      - name: Merkliste für den Upload bereitstellen
+        env:
+          BENUTZER: ${{ secrets.NETCUP_FTP_BENUTZER }}
+          PASSWORT: ${{ secrets.NETCUP_FTP_PASSWORT }}
+        run: |
+          liste=ftp://af9b8.netcup.net/.ftp-deploy-sync-state.json
+          code=0
+          curl -sS --ssl-reqd --max-time 60 --user "$BENUTZER:$PASSWORT" -o stand.json "$liste" || code=$?
+          if [ "$code" -eq 0 ]; then
+            echo "Merkliste vorhanden, es werden nur Änderungen übertragen."
+          elif [ "$code" -eq 78 ]; then
+            echo "Noch keine Merkliste, lege eine leere an. Dieser Lauf überträgt alle Dateien."
+            echo '{"description":"Merkliste des Uploads, nicht löschen","version":"1.0.0","generatedTime":0,"data":[]}' > stand.json
+            curl -sS --ssl-reqd --max-time 60 --user "$BENUTZER:$PASSWORT" -T stand.json "$liste"
+          else
+            echo "::error::Merkliste nicht lesbar (curl-Fehler $code), Upload abgebrochen."; exit 1
+          fi
+
+      - name: Geänderte Dateien hochladen
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: af9b8.netcup.net
+          username: ${{ secrets.NETCUP_FTP_BENUTZER }}
+          password: ${{ secrets.NETCUP_FTP_PASSWORT }}
+          protocol: ftps
+          security: strict
+          timeout: 120000
+          local-dir: ./upload/
+          server-dir: ./
