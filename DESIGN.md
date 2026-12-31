@@ -52,7 +52,7 @@ Drei Varianten, alle bildschirmfüllend (`--page-hero-h` = `100svh + 1px`) und u
 
 | Kopf | Klasse | Wo | Inhalt (Reihenfolge) |
 |---|---|---|---|
-| Startseite | `.hero` / `.hero__frame` | index.html | Foto-Slider, Augenbraue, H1 „Karosserie. Lack. Perfektion.“, Unterzeile, `.hero__lead`, Buttons, Partner-Leiste `.hero-partners`, Stempel |
+| Startseite | `.hero` / `.hero__frame` | index.html | Video (`.hero__media`: Standbild + stumme Schleife, Datei 234), Augenbraue, H1 „Karosserie. Lack. Perfektion.“, Unterzeile, `.hero__lead`, Buttons, Partner-Leiste `.hero-partners`, Stempel |
 | Unterseite | `.page-hero` / `.page-hero__frame` | alle Leistungs- und Infoseiten | ein Foto (`.page-hero__img`), Augenbraue „Serviceleistungen in Dülmen“, H1 (Leistungsname), `.page-hero__lead` (2–3 Sätze), Button(s) |
 | Karriere | `.career--head` | karriere.html | wie Unterseite, Werte identisch zu `.page-hero` |
 
@@ -273,7 +273,7 @@ Alle Kachel-Bilder füllen ihren Rahmen mit `object-fit: cover`. Die Größe der
 - **Je Bild entscheiden, nie je Kacheltyp:** Ein echtes, unverändertes Foto bekommt kein Label, auch wenn es in derselben Kachelart steht wie ein KI-Bild.
 - **alt-Text:** Er nennt die Herkunft („… (KI-generierte Darstellung)“, „… (Foto mit KI bearbeitet)“). Das Label selbst ist `aria-hidden`.
 - **Nachweis:** Jedes KI-Bild steht im Impressum unter „Bildnachweise und KI-Kennzeichnung“ (`impressum.html#bildnachweise`) und mit Herkunft in der Bilder-Übersicht.
-- **Aktuell:** „KI-generiert“: 221 (Schadenkalkulation) auf der Startseite (Typ C) und im Unfall-Ablauf (Typ B). „KI-bearbeitet“: 223 und 224 (Porträts) auf Startseite, Über uns und Karriere.
+- **Aktuell:** „enthält KI-Szenen“: 234 (Hero-Video Startseite, Label `.hero__ki` unten rechts, mobil über der Info-Leiste). „KI-generiert“: 221 (Schadenkalkulation) auf der Startseite (Typ C) und im Unfall-Ablauf (Typ B). „KI-bearbeitet“: 223 und 224 (Porträts) auf Startseite, Über uns und Karriere.
 
 ## Zertifikate und Partner
 

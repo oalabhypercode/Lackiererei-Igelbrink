@@ -443,7 +443,7 @@
 })();
 
 // Parallax: Bilder verschieben sich beim Scrollen leicht gegen die Scrollrichtung, weich nachgezogen (Lerp). Seit Runde 10 auf allen Bildkacheln.
-// Köpfe (Hero-Slider, Seitenköpfe, Karriere-Kopf) bewegen sich mit der Scrollposition (Faktor .2),
+// Köpfe (Hero-Video, Seitenköpfe, Karriere-Kopf) bewegen sich mit der Scrollposition (Faktor .2),
 // Bilder im Inhalt (Bänder, Banner, Fachwissen, Karriere-Banner der Startseite) relativ zur Fenstermitte (Faktor .1, max. ±50 px
 // und nie mehr als der Überstand des Bildes über seinen Rahmen, damit kein Rand sichtbar wird).
 // Der Rahmen wird über closest() bestimmt (nicht parentElement: das ist oft <picture> mit Höhe 0).
@@ -451,12 +451,12 @@
 // Ausgegeben wird --py, das CSS setzt es als transform: translate3d().
 // Seit 15.12.2026 (Wunsch der Agentur): läuft auch bei „Bewegung reduzieren“ (macOS/iOS-Bedienungshilfen, Windows „Animationseffekte“ aus)
 // in voller Stärke. Vorher (Runde 13, #62) dort mit halber Stärke, davor gar nicht. Seit demselben Tag richtet sich die ganze Website
-// nicht mehr nach dieser Einstellung (Slider, Karussells, Timeline, Einblenden beim Scrollen, siehe css/effects.css).
+// nicht mehr nach dieser Einstellung (Hero-Video, Karussells, Timeline, Einblenden beim Scrollen, siehe css/effects.css).
 (function () {
   var FRAME = '.hero__frame, .page-hero__frame, .career, .band, .mbanner, .know__media';
   var HEAD = '.hero__frame, .page-hero__frame, .career--head';
   var items = [];
-  document.querySelectorAll('.hero__slides, .page-hero__img img, .career__img img, .band__img img, .mbanner__bg img, .know__media img').forEach(function (el) {
+  document.querySelectorAll('.hero__media, .page-hero__img img, .career__img img, .band__img img, .mbanner__bg img, .know__media img').forEach(function (el) {
     var frame = el.closest(FRAME);
     if (!frame) return;
     var head = frame.matches(HEAD);
@@ -544,47 +544,6 @@
     // bereits oberhalb (z. B. nach Neuladen weiter unten): sofort zeigen
     if (el.getBoundingClientRect().bottom < 0) el.classList.add('is-in'); else io.observe(el);
   });
-})();
-
-// Hero-Slider (Startseite): Überblendung alle --slide-ms (7 s), Ken-Burns-Zoom und Fortschrittslinien über CSS (effects.css).
-// Das ausblendende Bild behält .is-leaving, damit sein Zoom während der Überblendung weiterläuft. Klick auf eine Linie springt zum Bild.
-// Pausiert bei verstecktem Tab (startet beim Zurückkommen das aktuelle Bild neu). Autoplay auch bei „Bewegung reduzieren“ (seit 15.12.2026).
-(function () {
-  var box = document.querySelector('.hero__slides');
-  var dotsBox = document.querySelector('.hero__dots');
-  if (!box || !dotsBox) return;
-  var slides = Array.prototype.slice.call(box.children);
-  var dots = Array.prototype.slice.call(dotsBox.children);
-  if (slides.length < 2) return;
-  var MS =parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--slide-ms')) || 7000;
-  var i = 0, timer = 0;
-  dotsBox.hidden = false;
-
-  // Animation eines Elements neu starten (Klasse kurz entfernen, Reflow erzwingen)
-  function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-
-  function go(n) {
-    var prev = slides[i];
-    i = (n + slides.length) % slides.length;
-    slides.forEach(function (s) { s.classList.remove('is-leaving'); });
-    if (prev !== slides[i]) { prev.classList.remove('is-active'); prev.classList.add('is-leaving'); }
-    restart(slides[i], 'is-active');
-    dots.forEach(function (d, k) {
-      d.classList.toggle('is-done', k < i);
-      d.classList.remove('is-active');
-      if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
-    });
-    restart(dots[i], 'is-active');
-    clearTimeout(timer);
-    if (!document.hidden) timer = setTimeout(function () { go(i + 1); }, MS);
-  }
-
-  dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { clearTimeout(timer); dotsBox.classList.add('is-paused'); }
-    else { dotsBox.classList.remove('is-paused'); go(i); }
-  });
-  go(0);
 })();
 
 // html.is-scrolled ab 60 px Scrollen: blendet Papagei und Seitenverlauf ein (components.css .parrot, .page-glow)
@@ -989,10 +948,10 @@
   });
 })();
 
-// Social-Kacheln und Schwerpunkt-Video: stumme Videos nur abspielen, solange mind. 25 % sichtbar sind (spart Akku und Datenvolumen).
+// Hero-Video, Social-Kacheln und Schwerpunkt-Video: stumme Videos nur abspielen, solange mind. 25 % sichtbar sind (spart Akku und Datenvolumen).
 // Runde 11c: auch bei „Bewegung reduzieren“ (stummes Hintergrundvideo, Wunsch des Kunden). Ohne IntersectionObserver: einfach abspielen.
 (function () {
-  var videos = document.querySelectorAll('.sm-tile video, .svc__video video');   // Runde 23: auch das Video in der Schwerpunkt-Kachel Fahrzeuglackierung
+  var videos = document.querySelectorAll('.hero__media video, .sm-tile video, .svc__video video');   // Runde 23: auch das Video in der Schwerpunkt-Kachel Fahrzeuglackierung
   if (!videos.length) return;
   function play(v) { v.muted = true; var r = v.play(); if (r && r.catch) r.catch(function () {}); }
   if (!('IntersectionObserver' in window)) { videos.forEach(play); return; }

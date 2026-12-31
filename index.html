@@ -21,10 +21,10 @@
 <link rel="apple-touch-icon" href="assets/img/13-apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/red-hat-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/tokens.css?v=202612152250">
-<link rel="stylesheet" href="css/base.css?v=202612152250">
-<link rel="stylesheet" href="css/components.css?v=202612291530">
-<link rel="stylesheet" href="css/effects.css?v=202612152250">
+<link rel="stylesheet" href="css/tokens.css?v=202612310200">
+<link rel="stylesheet" href="css/base.css?v=202612310200">
+<link rel="stylesheet" href="css/components.css?v=202612310200">
+<link rel="stylesheet" href="css/effects.css?v=202612310200">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -204,6 +204,23 @@
   }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "@id": "https://lackiertechnik-igelbrink.de/#hero-video",
+  "name": "Lackiertechnik Igelbrink – Lackiererei und Karosseriebau in Dülmen",
+  "description": "Rundgang durch den Karosserie- und Lackierfachbetrieb Lackiertechnik Igelbrink in Dülmen: Gebäude, Büro, Werkstatthalle mit Lackierkabine, Karosseriearbeiten und Lackierung. Das Video enthält KI-generierte Szenen zur Veranschaulichung.",
+  "thumbnailUrl": "https://lackiertechnik-igelbrink.de/assets/img/234-lackiererei-karosseriebau-duelmen-1920.jpg",
+  "contentUrl": "https://lackiertechnik-igelbrink.de/assets/img/234-lackiererei-karosseriebau-duelmen-1920.mp4",
+  "uploadDate": "2026-12-31T00:00:00+01:00",
+  "duration": "PT12S",
+  "width": 1920,
+  "height": 1080,
+  "inLanguage": "de",
+  "publisher": { "@id": "https://lackiertechnik-igelbrink.de/#betrieb" }
+}
+</script>
 </head>
 <body>
 
@@ -284,23 +301,14 @@
 
   <section class="hero">
     <div class="hero__frame">
-      <!-- Hero-Slider (Runde 7): Bild 1 = Original-Hero der alten Website (Firmenwagen und Werbebanner vor der Halle, nur 1600 px breit,
-           höhere Auflösung beim Kunden anfragen), 2–5 Stockfotos. Überblendung, Ken-Burns-Zoom und Fortschritt: effects.css + js/main.js („Hero-Slider“).
-           Nur Bild 1 lädt sofort (LCP), die übrigen sind für Screenreader ausgeblendet. Ohne JS bleibt Bild 1 stehen. -->
-      <div class="hero__slides">
-        <div class="hero__slide is-active"><picture><source type="image/webp" srcset="assets/img/138-hero-startseite-betrieb-800.webp 800w, assets/img/138-hero-startseite-betrieb-1400.webp 1400w, assets/img/138-hero-startseite-betrieb-1600.webp 1600w" sizes="100vw"><img class="hero__img" src="assets/img/138-hero-startseite-betrieb-1600.jpg" width="1600" height="1034" fetchpriority="high" alt="Firmenwagen und Werbebanner vor der Werkstatt von Lackiertechnik Igelbrink am Telgenkamp in Dülmen"></picture></div>
-        <div class="hero__slide" aria-hidden="true"><picture><source type="image/webp" srcset="assets/img/171-hub-halle-lackierkabine-600.webp 600w, assets/img/171-hub-halle-lackierkabine-1200.webp 1200w, assets/img/171-hub-halle-lackierkabine-1600.webp 1600w, assets/img/171-hub-halle-lackierkabine-2400.webp 2400w" sizes="100vw"><img srcset="assets/img/171-hub-halle-lackierkabine-600.jpg 600w, assets/img/171-hub-halle-lackierkabine-1200.jpg 1200w, assets/img/171-hub-halle-lackierkabine-1600.jpg 1600w, assets/img/171-hub-halle-lackierkabine-2400.jpg 2400w" class="hero__img" src="assets/img/171-hub-halle-lackierkabine-600.jpg" width="600" height="400" loading="lazy" decoding="async" alt="Werkstatthalle mit Lackierkabine bei Lackiertechnik Igelbrink"></picture></div>
-        <div class="hero__slide" aria-hidden="true"><picture><source type="image/webp" srcset="assets/img/176-hub-werkstatthalle-600.webp 600w, assets/img/176-hub-werkstatthalle-1200.webp 1200w, assets/img/176-hub-werkstatthalle-1600.webp 1600w, assets/img/176-hub-werkstatthalle-2400.webp 2400w" sizes="100vw"><img srcset="assets/img/176-hub-werkstatthalle-600.jpg 600w, assets/img/176-hub-werkstatthalle-1200.jpg 1200w, assets/img/176-hub-werkstatthalle-1600.jpg 1600w, assets/img/176-hub-werkstatthalle-2400.jpg 2400w" class="hero__img" src="assets/img/176-hub-werkstatthalle-600.jpg" width="600" height="400" loading="lazy" decoding="async" alt="Werkstatthalle mit Fahrzeugen und Caravan"></picture></div>
-        <div class="hero__slide" aria-hidden="true"><picture><source type="image/webp" srcset="assets/img/177-hub-marko-karosserie-600.webp 600w, assets/img/177-hub-marko-karosserie-1200.webp 1200w, assets/img/177-hub-marko-karosserie-1600.webp 1600w, assets/img/177-hub-marko-karosserie-2400.webp 2400w" sizes="100vw"><img srcset="assets/img/177-hub-marko-karosserie-600.jpg 600w, assets/img/177-hub-marko-karosserie-1200.jpg 1200w, assets/img/177-hub-marko-karosserie-1600.jpg 1600w, assets/img/177-hub-marko-karosserie-2400.jpg 2400w" class="hero__img" src="assets/img/177-hub-marko-karosserie-600.jpg" width="600" height="450" loading="lazy" decoding="async" alt="Marko Igelbrink bei der Arbeit an einer Karosserie"></picture></div>
-        <div class="hero__slide" aria-hidden="true"><picture><source type="image/webp" srcset="assets/img/175-hub-halle-oldtimer-600.webp 600w, assets/img/175-hub-halle-oldtimer-800.webp 800w, assets/img/175-hub-halle-oldtimer-1200.webp 1200w, assets/img/175-hub-halle-oldtimer-1600.webp 1600w, assets/img/175-hub-halle-oldtimer-2400.webp 2400w" sizes="100vw"><img srcset="assets/img/175-hub-halle-oldtimer-600.jpg 600w, assets/img/175-hub-halle-oldtimer-1200.jpg 1200w, assets/img/175-hub-halle-oldtimer-1600.jpg 1600w, assets/img/175-hub-halle-oldtimer-2400.jpg 2400w" class="hero__img" src="assets/img/175-hub-halle-oldtimer-600.jpg" width="600" height="400" loading="lazy" decoding="async" alt="Alfa-Romeo-Oldtimer in der Werkstatthalle"></picture></div>
+      <!-- Hero-Video (31.12.2026, ersetzt den Foto-Slider aus Runde 7): stumm, Endlosschleife, 12 s. Darunter liegt das erste Einzelbild als <picture>:
+           lädt sofort (LCP), trägt den alt-Text und bleibt stehen, wenn das Video nicht startet. Handy im Hochformat: eigener Zuschnitt 608 × 1080.
+           js/main.js hält das Video an, sobald der Kopf aus dem Bild ist. KI-Kennzeichnung: DESIGN.md. -->
+      <div class="hero__media">
+        <picture><source media="(max-width: 760px) and (orientation: portrait)" type="image/webp" srcset="assets/img/234-lackiererei-karosseriebau-duelmen-mobil-608.webp"><source type="image/webp" srcset="assets/img/234-lackiererei-karosseriebau-duelmen-800.webp 800w, assets/img/234-lackiererei-karosseriebau-duelmen-1400.webp 1400w, assets/img/234-lackiererei-karosseriebau-duelmen-1920.webp 1920w" sizes="100vw"><img class="hero__img" src="assets/img/234-lackiererei-karosseriebau-duelmen-1920.jpg" width="1920" height="1080" fetchpriority="high" alt="Lackiererei und Karosseriebetrieb Lackiertechnik Igelbrink in Dülmen von oben (Standbild aus einem Video mit KI-generierten Szenen)"></picture>
+        <video class="hero__img" autoplay muted loop playsinline preload="metadata" width="1920" height="1080" aria-hidden="true" tabindex="-1"><source media="(max-width: 760px) and (orientation: portrait)" src="assets/img/234-lackiererei-karosseriebau-duelmen-mobil-608.mp4" type="video/mp4"><source src="assets/img/234-lackiererei-karosseriebau-duelmen-1920.mp4" type="video/mp4"></video>
       </div>
-      <div class="hero__dots" role="group" aria-label="Bilder im Kopfbereich" hidden>
-        <button class="hero__dot" type="button" aria-label="Bild 1 von 5 zeigen"></button>
-        <button class="hero__dot" type="button" aria-label="Bild 2 von 5 zeigen"></button>
-        <button class="hero__dot" type="button" aria-label="Bild 3 von 5 zeigen"></button>
-        <button class="hero__dot" type="button" aria-label="Bild 4 von 5 zeigen"></button>
-        <button class="hero__dot" type="button" aria-label="Bild 5 von 5 zeigen"></button>
-      </div>
+      <span class="ki-label hero__ki" title="Das Video enthält KI-generierte Szenen zur Veranschaulichung. Mehr im Impressum unter „Bildnachweise und KI-Kennzeichnung“." aria-hidden="true">enthält KI-Szenen</span>
       <div class="hero__body">
         <div class="hero__text">
           <!-- Unterzeile gehört mit ins <h1>, sie trägt die Suchbegriffe (Runde 6) -->
@@ -981,6 +989,6 @@
 <!-- /DIALOG -->
 
 
-<script src="js/main.js?v=202612152250" defer></script>
+<script src="js/main.js?v=202612310200" defer></script>
 </body>
 </html>

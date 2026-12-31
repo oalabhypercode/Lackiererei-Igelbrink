@@ -122,18 +122,6 @@ a.kx__row:hover b,a.kx__row:hover address{color:var(--accent-strong)}
 
 /* Startseite Über uns: „Expand on Hover“ der Porträtkarten seit Runde 12e entfernt (Wunsch des Kunden), die Karten stehen fest nebeneinander. */
 
-/* ---------- Hero-Slider (nur Startseite, Runde 7): Überblendung, Ken-Burns-Zoom, Fortschrittslinien ----------
-   Ungerade Bilder zoomen von 1 auf --kb-scale, gerade zurück (bei 1440 px Breite ca. 20 px/s). Das ausblendende Bild (.is-leaving) zoomt weiter.
-   Die aktive Linie füllt sich in --slide-ms. Läuft immer, auch bei „Bewegung reduzieren“ (siehe unten). */
-.hero__slide{transition:opacity var(--slide-fade) ease-in-out}
-@keyframes kb-in{from{transform:scale(1)}to{transform:scale(var(--kb-scale))}}
-@keyframes kb-out{from{transform:scale(var(--kb-scale))}to{transform:scale(1)}}
-.hero__slide.is-active .hero__img,.hero__slide.is-leaving .hero__img{animation:kb-in var(--kb-dur) linear both}
-.hero__slide:nth-child(even).is-active .hero__img,.hero__slide:nth-child(even).is-leaving .hero__img{animation-name:kb-out}
-@keyframes dot-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.hero__dot.is-active::after{animation:dot-fill var(--slide-ms) linear both}
-.hero__dots.is-paused .hero__dot::after{animation-play-state:paused}
-
 /* ---------- Einblenden beim Scrollen ----------
    Ruhezustand bleibt sichtbar, nur der Einstieg wird animiert. Nur mit Browser-Unterstützung. */
 @supports ((animation-timeline:view()) and (animation-range:entry)){
@@ -147,7 +135,7 @@ a.kx__row:hover b,a.kx__row:hover address{color:var(--accent-strong)}
 
 /* ---------- „Bewegung reduzieren“ (prefers-reduced-motion) ----------
    Seit 15.12.2026 (Wunsch der Agentur) richtet sich die Website nicht mehr nach dieser Einstellung (Windows „Animationseffekte“ aus,
-   macOS/iOS-Bedienungshilfen): Parallax, Einblenden beim Scrollen, Kopf-Slider mit Zoom, Karussells, Timeline und Hover-Effekte laufen immer.
+   macOS/iOS-Bedienungshilfen): Parallax, Einblenden beim Scrollen, Hero-Video, Karussells, Timeline und Hover-Effekte laufen immer.
    Vorher wurden hier alle Übergänge und Animationen abgeschaltet. Zum Zurückholen: Git-Historie dieses Abschnitts. */
 
 /* =====================================================================
